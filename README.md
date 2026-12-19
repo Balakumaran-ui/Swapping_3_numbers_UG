@@ -25,56 +25,60 @@ To write, simulate, and verify the swapping of three numbers using Verilog HDL a
 
 ## Verilog HDL Code
 
-```verilog
-module swap3;
-
-reg [7:0] a, b, c;
-reg [7:0] temp;
-
-initial
-begin
-    a = 8'd10;
-    b = 8'd20;
-    c = 8'd30;
-
-    $display("Before Swapping");
-    $display("A=%d B=%d C=%d", a, b, c);
-
-    temp = a;
-    a = b;
-    b = c;
-    c = temp;
-
-    #10;
-
-    $display("After Swapping");
-    $display("A=%d B=%d C=%d", a, b, c);
-end
-
+```
+module swap_three (
+    input wire clk,
+    input wire [7:0] a_in, b_in, c_in,
+    output reg [7:0] a_out, b_out, c_out
+);
+    always @(posedge clk) begin
+        a_out <= c_in;
+        b_out <= a_in;
+        c_out <= b_in;
+    end
 endmodule
+
 ```
 
 ## Testbench Code
 
-```verilog
-`timescale 1ns/1ps
+```
+`timescale 1ns / 1ps
 
-module swap3_tb;
+module tb_swap_three;
+    reg clk;
+    reg [7:0] a_in, b_in, c_in;
+    wire [7:0] a_out, b_out, c_out;
 
-swap3 uut();
+    swap_three uut (
+        .clk(clk),
+        .a_in(a_in),
+        .b_in(b_in),
+        .c_in(c_in),
+        .a_out(a_out),
+        .b_out(b_out),
+        .c_out(c_out)
+    );
 
-initial
-begin
-    #20;
-    $finish;
-end
+    initial clk = 0;
+    always #5 clk = ~clk;
 
+    initial begin
+        $monitor("Time=%0t | In: a=%0d b=%0d c=%0d | Out: a=%0d b=%0d c=%0d", 
+                 $time, a_in, b_in, c_in, a_out, b_out, c_out);
+
+        a_in = 8'd10; b_in = 8'd20; c_in = 8'd30; #10;
+        a_in = 8'd5;  b_in = 8'd15; c_in = 8'd25; #10;
+        a_in = 8'd1;  b_in = 8'd2;  c_in = 8'd3;  #10;
+
+        $finish;
+    end
 endmodule
+
 ```
 
 ## Expected Output
-
-
+<img width="1582" height="930" alt="image" src="https://github.com/user-attachments/assets/315a2023-9c20-497d-ba7c-3d9e069877af" />
 
 ## Result
 
